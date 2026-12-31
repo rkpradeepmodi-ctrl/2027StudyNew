@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study &amp; Habits Tracker (2026–2027 Offline)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --navy: #0f172a;
+    --blue: #1d4ed8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --ok: #15803d;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --s1: #0284c7; --s1-bg: #f0f9ff;
+    --s2: #059669; --s2-bg: #ecfdf5;
+    --s3: #d97706; --s3-bg: #fffbeb;
+    --s4: #7c3aed; --s4-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.35;
+    padding-bottom: 76px;
+  }
+  .container { max-width: 1320px; margin: 0 auto; padding: 10px 12px; }
+  #errBanner {
+    display: none; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
+  }
+
+  .top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; margin-bottom: 10px;
+  }
+  .date-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .day-grid {
+    display: none; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px;
+    margin-bottom: 10px; background: #fff; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px;
+  }
+  .day-grid.open { display: grid; }
+  .day-pill {
+    border: 1px solid var(--border); background: #fff; color: #1e293b;
+    padding: 5px 2px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .day-pill.has-data { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+  .day-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .habit-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 1024px) { .habit-strip { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .habit-strip { grid-template-columns: repeat(2, 1fr); } }
+  .habit-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .habit-box label {
+    display: block; font-size: 10.5px; font-weight: 800; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 5px;
+  }
+  .habit-box input, .habit-box select {
+    width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 13px; background: #fff; color: var(--text);
+  }
+  .perf-box { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .perf-box label { color: #cbd5e1; margin-bottom: 2px; }
+  .perf-hrs { font-size: 17px; font-weight: 800; }
+  .perf-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+  .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 1100px) { .slots-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .slots-grid { grid-template-columns: 1fr; } }
+
+  .slot-card {
+    border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 295px; background: #fff;
+  }
+  .slot-1 { border-color: #7dd3fc; background: var(--s1-bg); }
+  .slot-2 { border-color: #6ee7b7; background: var(--s2-bg); }
+  .slot-3 { border-color: #fcd34d; background: var(--s3-bg); }
+  .slot-4 { border-color: #c4b5fd; background: var(--s4-bg); }
+
+  .slot-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .slot-1 .slot-head { background: var(--s1); }
+  .slot-2 .slot-head { background: var(--s2); }
+  .slot-3 .slot-head { background: var(--s3); }
+  .slot-4 .slot-head { background: var(--s4); }
+
+  .face-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(255,255,255,0.85); border-radius: 999px;
+    padding: 4px 9px 4px 5px; background: rgba(15,23,42,0.32); color: #fff;
+    font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .face-pill {
+    position: relative; width: 32px; height: 18px; border-radius: 999px;
+    background: rgba(255,255,255,0.4); transition: background 0.18s ease;
+  }
+  .face-knob {
+    position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; transition: transform 0.18s ease;
+  }
+  .face-btn.pomo-on { background: #fff; color: #0f172a; }
+  .face-btn.pomo-on .face-pill { background: #0f172a; }
+  .face-btn.pomo-on .face-knob { transform: translateX(14px); background: #fff; }
+
+  .slot-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .start-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .start-row input {
+    border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px;
+    background: #fff; font-size: 13px; font-weight: 600;
+  }
+
+  .pomo-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 12px;
+  }
+  .pomo-item.brk { background: #f8fafc; border-style: dashed; color: #475569; }
+  .pomo-item.done .pomo-text { opacity: 0.55; text-decoration: line-through; }
+  .pomo-item.running { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 1px #93c5fd; }
+  .pomo-left { display: flex; align-items: center; gap: 7px; cursor: pointer; flex: 1; min-width: 0; }
+  .pomo-left input { width: 15px; height: 15px; accent-color: #2563eb; margin: 0; cursor: pointer; flex-shrink: 0; }
+  .pomo-text { font-weight: 600; }
+  .pomo-text u { text-decoration: underline; text-underline-offset: 2px; font-weight: 800; }
+  .pomo-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .row-timer {
+    font-size: 11px; font-weight: 800; color: #1d4ed8; font-variant-numeric: tabular-nums;
+    background: #dbeafe; padding: 2px 5px; border-radius: 5px;
+  }
+  .start-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+    border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .start-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+  .slot-over {
+    color: var(--danger); background: var(--danger-bg); padding: 9px 11px;
+    border-radius: 9px; font-size: 12.5px; font-weight: 700;
+  }
+  .slot-note {
+    width: 100%; flex: 1; min-height: 165px; border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px; font-size: 13px; resize: vertical; background: #fff;
+    font-family: inherit;
+  }
+  .slot-foot {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 12px;
+    background: rgba(255,255,255,0.85); border-top: 1px solid rgba(0,0,0,0.06);
+    font-size: 12px; font-weight: 800; color: var(--navy);
+  }
+
+  .lower-grid { display: grid; grid-template-columns: 1.45fr 0.85fr 1fr; gap: 10px; }
+  @media (max-width: 960px) { .lower-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .panel h2 { margin: 0 0 10px 0; font-size: 14px; font-weight: 800; color: var(--navy); }
+  .todo-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+  .todo-header h2 { margin: 0; }
+  .todo-row { display: grid; grid-template-columns: 60px 1fr 104px; gap: 6px; align-items: center; margin-bottom: 7px; }
+  .todo-row span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .todo-row input, .todo-row select {
+    border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 12.5px; background: #fff; color: var(--text);
+  }
+
+  .anki-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .anki-btn {
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 4px;
+    font-size: 12.5px; font-weight: 800; background: #f8fafc; cursor: pointer; color: var(--navy);
+  }
+  .anki-btn.yes { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+
+  .mini-habits { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  .mini-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; }
+  .mini-row label { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+  .mini-row input, .mini-row select {
+    width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+    font-size: 12.5px; background: #fff; color: var(--text);
+  }
+
+  .save-msg { font-size: 11.5px; color: var(--ok); font-weight: 700; margin-top: 8px; }
+  .diag-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .kpi-label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  th { background: #1e293b; color: #fff; font-weight: 700; white-space: nowrap; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .link-btn { background: none; border: none; color: var(--blue); font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+
+  .bottom-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: #ffffff; border-top: 1.5px solid var(--border);
+    padding: 7px 12px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  }
+  .tab-btn {
+    flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #1e293b;
+    padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .tab-btn.dash { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
+  .tab-btn.dash.active { background: #1e3a8a; color: #fff; }
+  .tab-btn.habits { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .tab-btn.habits.active { background: #b45309; color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="errBanner"></div>
+
+  <div id="view-MONTH" class="view-section active">
+    <div class="top-bar">
+      <div class="date-nav">
+        <button class="btn" type="button" onclick="stepDay(-1)">&larr;</button>
+        <span id="activeDayBadge">DEC 31 (Thu)</span>
+        <select id="dayPicker" class="btn" onchange="setDay(Number(this.value))"></select>
+        <button class="btn" type="button" onclick="stepDay(1)">&rarr;</button>
+        <button class="btn" type="button" onclick="toggleDayGrid()">All Days</button>
+        <button class="btn" type="button" onclick="jumpToday()">Today</button>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+        <button class="btn" type="button" onclick="exportJson()">Backup JSON</button>
+        <button class="btn" type="button" onclick="document.getElementById('importFile').click()">Restore</button>
+        <button class="btn" type="button" onclick="forceReloadClean()">Reload</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+      </div>
+    </div>
+
+    <div id="dayGridWrap" class="day-grid"></div>
+
+    <div class="habit-strip">
+      <div class="habit-box">
+        <label>Wake Up Time</label>
+        <input type="time" id="wakeUp" oninput="saveField('wakeUp', this.value)" />
+      </div>
+      <div class="habit-box">
+        <label>UP &amp; DOWN (101–300)</label>
+        <div style="display:flex;gap:5px;">
+          <select id="upDown" style="width:52%;" onchange="saveField('upDown', this.value)">
+            <option value="">—</option><option>Yes</option><option>No</option>
+          </select>
+          <input type="number" id="upDownCount" min="101" max="300" placeholder="101–300" style="width:48%;" oninput="saveField('upDownCount', this.value)" onblur="clampReps(this, 101, 300, 'upDownCount')" />
+        </div>
+      </div>
+      <div class="habit-box">
+        <label>Hindu Newspaper</label>
+        <select id="hindu" onchange="saveField('hindu', this.value)">
+          <option value="">—</option><option>Yes</option><option>No</option>
+        </select>
+      </div>
+      <div class="habit-box">
+        <label>Slept Time (&lt;11 PM)</label>
+        <input type="time" id="slept" oninput="saveField('slept', this.value)" />
+      </div>
+      <div class="habit-box">
+        <label>Mobile at Night</label>
+        <select id="mobileNight" onchange="saveField('mobileNight', this.value)">
+          <option value="">—</option><option>No</option><option>Yes</option>
+        </select>
+      </div>
+      <div class="habit-box perf-box">
+        <label>&#9733; PERFORMANCE</label>
+        <div id="perfHrs" class="perf-hrs">0.0 hrs</div>
+        <div id="perfSub" class="perf-sub">0/0 Done &bull; Anki 0/4</div>
+      </div>
+    </div>
+
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <div class="lower-grid">
+      <div class="panel">
+        <div class="todo-header">
+          <h2>Daily To-Dos (Mark &ldquo;Done&rdquo; &rarr; Auto 1–7–13–21)</h2>
+          <button class="btn" type="button" onclick="carryOverFromYesterday()">&#8618; Carryover Yesterday</button>
+        </div>
+        <div id="todoList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Make Anki (T1–T4)</h2>
+        <div class="anki-grid" id="ankiGrid"></div>
+        <div class="mini-habits">
+          <div class="mini-row">
+            <label for="pushup">Pushup</label>
+            <input type="number" id="pushup" min="1" max="200" placeholder="1–200" oninput="saveField('pushup', this.value)" onblur="clampReps(this, 1, 200, 'pushup')" />
+          </div>
+          <div class="mini-row">
+            <label for="sirsasana">Sirsasana</label>
+            <select id="sirsasana" onchange="saveField('sirsasana', this.value)">
+              <option value="">—</option><option>Yes</option><option>No</option>
+            </select>
+          </div>
+          <div class="mini-row">
+            <label for="ms">M.S</label>
+            <select id="ms" onchange="saveField('ms', this.value)">
+              <option value="">—</option><option>Yes</option><option>No</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;">
+        <h2>Review Day</h2>
+        <textarea id="reviewText" class="slot-note" style="min-height:115px;" placeholder="• What went well today?&#10;• What to fix tomorrow?" oninput="saveField('review', this.value)"></textarea>
+        <div class="diag-bar">
+          <span class="save-msg" id="saveStatus" style="margin:0;">&#10003; Saved locally (offline)</span>
+          <span id="storageMeta">0 days stored</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-DASH_26" class="view-section">
+    <div class="panel">
+      <h2>DEC 2026 — Master Dashboard</h2>
+      <div class="kpi-grid" id="d26Kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Days</th><th>Total Hours</th><th>Anki (Yes)</th><th>UP &amp; DOWN</th><th>Hindu</th><th>Reviewed</th><th>To-Dos Done</th><th>Open</th></tr></thead>
+          <tbody id="d26Table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-DASH_27" class="view-section">
+    <div class="panel">
+      <h2>YEAR 2027 — Full Calendar Dashboard (Jan–Dec · 365 Days)</h2>
+      <div class="kpi-grid" id="y27Kpis"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Days</th><th>Total Hours</th><th>Anki (Yes)</th><th>UP &amp; DOWN</th><th>Hindu</th><th>Reviewed</th><th>Done</th><th>Total</th></tr></thead>
+          <tbody id="y27Table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-HABITS" class="view-section">
+    <div class="panel">
+      <div class="todo-header">
+        <h2 id="habitsTitle">HABITS — DEC_26 (50 Marks/Day)</h2>
+        <button class="btn btn-primary" type="button" onclick="openTab(currentMonthId)">&larr; Back to Study Slots</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Wake Up</th><th>UP/DOWN</th><th>Reps</th><th>Hindu</th><th>Pushup</th><th>Sirsasana</th><th>M.S</th><th>Mobile Night</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Slept</th><th>Marks / 50</th></tr>
+          </thead>
+          <tbody id="habitsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-tabs">
+  <button class="tab-btn dash" type="button" data-tab="DASH_26" onclick="openTab('DASH_26')">Dec_26</button>
+  <button class="tab-btn dash" type="button" data-tab="DASH_27" onclick="openTab('DASH_27')">Year_2027</button>
+  <button class="tab-btn active" type="button" data-tab="DEC_26" onclick="openTab('DEC_26')">DEC_26</button>
+  <button class="tab-btn" type="button" data-tab="JAN" onclick="openTab('JAN')">JAN</button>
+  <button class="tab-btn" type="button" data-tab="FEB" onclick="openTab('FEB')">FEB</button>
+  <button class="tab-btn" type="button" data-tab="MAR" onclick="openTab('MAR')">MAR</button>
+  <button class="tab-btn" type="button" data-tab="APR" onclick="openTab('APR')">APR</button>
+  <button class="tab-btn" type="button" data-tab="MAY" onclick="openTab('MAY')">MAY</button>
+  <button class="tab-btn" type="button" data-tab="JUN" onclick="openTab('JUN')">JUN</button>
+  <button class="tab-btn" type="button" data-tab="JULY" onclick="openTab('JULY')">JULY</button>
+  <button class="tab-btn" type="button" data-tab="AUG" onclick="openTab('AUG')">AUG</button>
+  <button class="tab-btn" type="button" data-tab="SEP" onclick="openTab('SEP')">SEP</button>
+  <button class="tab-btn" type="button" data-tab="OCT" onclick="openTab('OCT')">OCT</button>
+  <button class="tab-btn" type="button" data-tab="NOV" onclick="openTab('NOV')">NOV</button>
+  <button class="tab-btn" type="button" data-tab="DEC" onclick="openTab('DEC')">DEC</button>
+  <button class="tab-btn habits" type="button" data-tab="HABITS" onclick="openTab('HABITS')">Habits</button>
+</div>
+
+<script>
+function showRuntimeError(msg) {
+  const b = document.getElementById('errBanner');
+  if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; }
+}
+window.addEventListener('error', function (ev) { showRuntimeError(ev.message || 'Unknown error'); });
+window.addEventListener('unhandledrejection', function (ev) {
+  showRuntimeError((ev.reason && ev.reason.message) || 'Async error');
+});
+
+const STORAGE_KEY = 'upsc_2027_standalone_v2';
+
+const MONTHS = [
+  { id: 'DEC_26', label: 'DEC_26', year: 2026, month: 11, days: 31 },
+  { id: 'JAN',    label: 'JAN',    year: 2027, month: 0,  days: 31 },
+  { id: 'FEB',    label: 'FEB',    year: 2027, month: 1,  days: 28 },
+  { id: 'MAR',    label: 'MAR',    year: 2027, month: 2,  days: 31 },
+  { id: 'APR',    label: 'APR',    year: 2027, month: 3,  days: 30 },
+  { id: 'MAY',    label: 'MAY',    year: 2027, month: 4,  days: 31 },
+  { id: 'JUN',    label: 'JUN',    year: 2027, month: 5,  days: 30 },
+  { id: 'JULY',   label: 'JULY',   year: 2027, month: 6,  days: 31 },
+  { id: 'AUG',    label: 'AUG',    year: 2027, month: 7,  days: 31 },
+  { id: 'SEP',    label: 'SEP',    year: 2027, month: 8,  days: 30 },
+  { id: 'OCT',    label: 'OCT',    year: 2027, month: 9,  days: 31 },
+  { id: 'NOV',    label: 'NOV',    year: 2027, month: 10, days: 30 },
+  { id: 'DEC',    label: 'DEC',    year: 2027, month: 11, days: 31 }
+];
+
+const SLOTS = [
+  { id: 1, name: 'Slot 1 (8:00–10:30 AM)',   endH: 10, endM: 30, defaultStart: '08:00', wStar: 48,  wMax: 55,  cls: 'slot-1' },
+  { id: 2, name: 'Slot 2 (11:00–1:30 PM)',   endH: 13, endM: 30, defaultStart: '11:00', wStar: 48,  wMax: 55,  cls: 'slot-2' },
+  { id: 3, name: 'Slot 3 (2:30–4:30 PM)',    endH: 16, endM: 30, defaultStart: '14:30', wStar: 35,  wMax: 45,  cls: 'slot-3' },
+  { id: 4, name: 'Slot 4 (5:00–9:00 PM PW)', endH: 21, endM: 0,  defaultStart: '17:00', wStar: 115, wMax: 120, cls: 'slot-4' }
+];
+
+let db = {};
+try { db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) { db = {}; }
+
+let activeTab = 'DEC_26';
+let currentMonthId = 'DEC_26';
+let currentDay = 31;
+let activeTimer = null;
+
+function getMonthObj(mId) { return MONTHS.find(m => m.id === mId) || MONTHS[0]; }
+
+function getDayData(mId, d) {
+  const k = `${mId}_${d}`;
+  if (!db[k] || typeof db[k] !== 'object') db[k] = {};
+  const entry = db[k];
+  entry.wakeUp = entry.wakeUp || '';
+  entry.upDown = entry.upDown || '';
+  entry.upDownCount = entry.upDownCount || '';
+  entry.hindu = entry.hindu || '';
+  entry.slept = entry.slept || '';
+  entry.mobileNight = entry.mobileNight || '';
+  entry.pushup = entry.pushup || '';
+  entry.sirsasana = entry.sirsasana || '';
+  entry.ms = entry.ms || '';
+  entry.review = entry.review || '';
+  if (!Array.isArray(entry.anki) || entry.anki.length !== 4) entry.anki = [false, false, false, false];
+  if (!Array.isArray(entry.todos) || entry.todos.length !== 6) {
+    entry.todos = Array.from({ length: 6 }, () => ({ text: '', status: '' }));
+  }
+  if (!entry.slots || typeof entry.slots !== 'object') entry.slots = {};
+  SLOTS.forEach(cfg => {
+    const cur = entry.slots[cfg.id] || {};
+    entry.slots[cfg.id] = {
+      pomoOn: cur.pomoOn !== undefined ? Boolean(cur.pomoOn) : true,
+      start: typeof cur.start === 'string' && cur.start ? cur.start : cfg.defaultStart,
+      note: typeof cur.note === 'string' ? cur.note : '',
+      ticks: Array.isArray(cur.ticks) ? cur.ticks.slice(0, 12) : [false, false, false, false, false]
+    };
+  });
+  return entry;
+}
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
+  const el = document.getElementById('saveStatus');
+  if (el) el.textContent = '✓ Saved locally ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  updateStorageMeta();
+}
+
+function updateStorageMeta() {
+  const meta = document.getElementById('storageMeta');
+  if (!meta) return;
+  const count = Object.keys(db).length;
+  meta.textContent = `${count} day${count === 1 ? '' : 's'} stored`;
+}
+
+function forceReloadClean() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('v', String(Date.now()).slice(-6));
+  window.location.replace(url.toString());
+}
+
+function clampReps(input, minVal, maxVal, field) {
+  if (input.value === '') return;
+  const n = Number(input.value);
+  if (Number.isNaN(n)) return;
+  input.value = String(Math.max(minVal, Math.min(maxVal, Math.round(n))));
+  saveField(field, input.value);
+}
+
+function fmtMin(m) {
+  const total = ((m % 1440) + 1440) % 1440;
+  const h24 = Math.floor(total / 60);
+  const mm = String(total % 60).padStart(2, '0');
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${mm}`;
+}
+
+function fmtSec(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  return hh > 0 ? `${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}` : `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+}
+
+function calcZeroBufferPomo(cfg, startStr) {
+  if (!startStr || !startStr.includes(':')) return [];
+  const [hh, mm] = startStr.split(':').map(Number);
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return [];
+  const startMin = hh * 60 + mm;
+  const endMin = cfg.endH * 60 + cfg.endM;
+  const R = endMin - startMin;
+  if (R <= 0) return null;
+  if (cfg.id === 4) {
+    if (R <= 120) return [{ html: `${fmtMin(startMin)}–<u>${fmtMin(endMin)}</u>`, mins: R, isBreak: false }];
+    const d1 = Math.floor((R - 10) / 2);
+    const d2 = R - 10 - d1;
+    return [
+      { html: `${fmtMin(startMin)}–<u>${fmtMin(startMin + d1)}</u> (PW 1)`, mins: d1, isBreak: false },
+      { html: `<u>10m</u> [Br]`, mins: 10, isBreak: true },
+      { html: `${fmtMin(startMin + d1 + 10)}–<u>${fmtMin(endMin)}</u> (PW 2)`, mins: d2, isBreak: false }
+    ];
+  }
+  if (R < 20) return [{ html: `${fmtMin(startMin)}–<u>${fmtMin(endMin)}</u>`, mins: R, isBreak: false }];
+  const alpha = 0.2, ws = cfg.wStar, wm = cfg.wMax;
+  const nStar = (R + alpha * ws) / ((1 + alpha) * ws);
+  const nMin = Math.max(1, Math.ceil((R + alpha * wm) / ((1 + alpha) * wm)));
+  const n1 = Math.max(nMin, Math.floor(nStar));
+  const n2 = Math.max(nMin, Math.ceil(nStar));
+  const evalN = n => {
+    const b = n === 1 ? 0 : Math.max(5, Math.min(12, Math.round(alpha * (R / ((1 + alpha) * n - alpha)))));
+    return { n, b, w: (R - (n - 1) * b) / n };
+  };
+  const c1 = evalN(n1), c2 = evalN(n2);
+  const chosen = (c1.w <= wm && Math.abs(c1.w - ws) <= Math.abs(c2.w - ws)) ? c1 : c2;
+  const wBase = Math.floor(chosen.w);
+  const rem = Math.round(R - (chosen.n * wBase + (chosen.n - 1) * chosen.b));
+  const out = [];
+  let cur = startMin;
+  for (let i = 0; i < chosen.n; i++) {
+    const dur = wBase + (i < rem ? 1 : 0);
+    out.push({ html: `${fmtMin(cur)}–<u>${fmtMin(cur + dur)}</u>`, mins: dur, isBreak: false });
+    cur += dur;
+    if (i < chosen.n - 1) { out.push({ html: `<u>${chosen.b}m</u> [Br]`, mins: chosen.b, isBreak: true }); cur += chosen.b; }
+  }
+  return out;
+}
+
+function slotHours(st, cfg) {
+  const items = calcZeroBufferPomo(cfg, st.start);
+  let min = 0;
+  if (Array.isArray(items)) items.forEach((it, i) => { if (!it.isBreak && st.ticks[i]) min += it.mins; });
+  return min / 60;
+}
+
+function stopActiveTimer() {
+  if (activeTimer && activeTimer.intervalId) clearInterval(activeTimer.intervalId);
+  activeTimer = null;
+}
+
+function toggleBlockTimer(slotId, idx, mins) {
+  const key = `${currentMonthId}_${currentDay}_${slotId}_${idx}`;
+  if (activeTimer && activeTimer.key === key) { stopActiveTimer(); renderSlots(getDayData(currentMonthId, currentDay)); return; }
+  stopActiveTimer();
+  activeTimer = {
+    key, slotId, idx, remainSec: Math.max(1, Math.round(mins * 60)),
+    intervalId: setInterval(() => {
+      if (!activeTimer) return;
+      activeTimer.remainSec--;
+      const span = document.getElementById(`rt_${slotId}_${idx}`);
+      if (span) span.textContent = fmtSec(activeTimer.remainSec);
+      if (activeTimer.remainSec <= 0) {
+        const doneSlot = activeTimer.slotId, doneIdx = activeTimer.idx;
+        stopActiveTimer();
+        const d = getDayData(currentMonthId, currentDay);
+        d.slots[doneSlot].ticks[doneIdx] = true;
+        persist(); renderSlots(d); updatePerf();
+        alert('Time complete!');
+      }
+    }, 1000)
+  };
+  renderSlots(getDayData(currentMonthId, currentDay));
+}
+
+function hasAnyData(mId, d) {
+  const data = db[`${mId}_${d}`];
+  if (!data) return false;
+  if (data.wakeUp || data.upDown || data.upDownCount || data.hindu || data.slept || data.mobileNight || data.pushup || data.sirsasana || data.ms || (data.review && data.review.trim())) return true;
+  if (data.anki && data.anki.some(Boolean)) return true;
+  if (data.todos && data.todos.some(t => t && t.text && t.text.trim())) return true;
+  for (let s = 1; s <= 4; s++) {
+    const sl = data.slots && data.slots[s];
+    if (sl && ((sl.note && sl.note.trim()) || (sl.ticks && sl.ticks.some(Boolean)))) return true;
+  }
+  return false;
+}
+
+function calcDayStats(mId, d) {
+  const data = getDayData(mId, d);
+  const hrs = SLOTS.reduce((acc, cfg) => acc + slotHours(data.slots[cfg.id], cfg), 0);
+  const anki = data.anki ? data.anki.filter(Boolean).length : 0;
+  const upDown = data.upDown === 'Yes' ? 1 : 0;
+  const hindu = data.hindu === 'Yes' ? 1 : 0;
+  const reviewed = (data.review && data.review.trim()) ? 1 : 0;
+  const total = data.todos ? data.todos.filter(t => t && t.text && t.text.trim()).length : 0;
+  const done = data.todos ? data.todos.filter(t => t && t.text && t.text.trim() && t.status === 'Done').length : 0;
+  const sleptOk = (data.slept && data.slept >= '18:00' && data.slept < '23:00') ? 1 : 0;
+  let slotMarks = 0;
+  for (let s = 1; s <= 4; s++) {
+    const sl = data.slots[s];
+    if (sl && ((sl.note && sl.note.trim()) || (sl.ticks && sl.ticks.some(Boolean)))) slotMarks += 10;
+  }
+  return { hrs, anki, upDown, hindu, reviewed, done, total, habitMarks: (upDown ? 4 : 0) + (hindu ? 4 : 0) + slotMarks + (sleptOk ? 2 : 0) };
+}
+
+function toggleDayGrid() { document.getElementById('dayGridWrap').classList.toggle('open'); }
+function setDay(d) { const m = getMonthObj(currentMonthId); currentDay = Math.max(1, Math.min(m.days, d)); stopActiveTimer(); renderMonthView(); }
+
+function openTab(tabId) {
+  activeTab = tabId; stopActiveTimer();
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+  if (tabId === 'DASH_26') { document.getElementById('view-DASH_26').classList.add('active'); renderDash26(); }
+  else if (tabId === 'DASH_27') { document.getElementById('view-DASH_27').classList.add('active'); renderDash27(); }
+  else if (tabId === 'HABITS') { document.getElementById('view-HABITS').classList.add('active'); renderHabitsTab(); }
+  else {
+    currentMonthId = tabId;
+    const m = getMonthObj(currentMonthId);
+    if (currentDay > m.days) currentDay = m.days;
+    document.getElementById('view-MONTH').classList.add('active');
+    renderMonthView();
+  }
+}
+
+function jumpToday() {
+  const now = new Date();
+  if (now.getFullYear() === 2026 && now.getMonth() === 11) { currentMonthId = 'DEC_26'; currentDay = now.getDate(); }
+  else if (now.getFullYear() === 2027) {
+    currentMonthId = (MONTHS[now.getMonth() + 1] && MONTHS[now.getMonth() + 1].id) || 'DEC';
+    currentDay = Math.min(now.getDate(), getMonthObj(currentMonthId).days);
+  } else { currentMonthId = 'DEC_26'; currentDay = 31; }
+  openTab(currentMonthId);
+}
+
+function stepDay(delta) {
+  const idx = MONTHS.findIndex(m => m.id === currentMonthId);
+  const newDay = currentDay + delta;
+  if (newDay < 1 && idx > 0) { currentMonthId = MONTHS[idx - 1].id; currentDay = MONTHS[idx - 1].days; }
+  else if (newDay > MONTHS[idx].days && idx < MONTHS.length - 1) { currentMonthId = MONTHS[idx + 1].id; currentDay = 1; }
+  else if (newDay >= 1 && newDay <= MONTHS[idx].days) currentDay = newDay;
+  openTab(currentMonthId);
+}
+
+function renderMonthView() {
+  const m = getMonthObj(currentMonthId);
+  const wd = new Date(m.year, m.month, currentDay).toLocaleDateString('en-US', { weekday: 'short' });
+  document.getElementById('activeDayBadge').textContent = `${m.label.replace('_26', '')} ${currentDay} (${wd})`;
+
+  const picker = document.getElementById('dayPicker');
+  picker.innerHTML = '';
+  for (let d = 1; d <= m.days; d++) {
+    const opt = document.createElement('option');
+    opt.value = d; opt.textContent = `Day ${d}`;
+    if (d === currentDay) opt.selected = true;
+    picker.appendChild(opt);
+  }
+
+  const dg = document.getElementById('dayGridWrap');
+  dg.innerHTML = '';
+  for (let d = 1; d <= m.days; d++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day-pill' + (d === currentDay ? ' active' : '') + (hasAnyData(m.id, d) ? ' has-data' : '');
+    b.textContent = d;
+    b.onclick = () => { currentDay = d; stopActiveTimer(); renderMonthView(); };
+    dg.appendChild(b);
+  }
+
+  const data = getDayData(m.id, currentDay);
+  document.getElementById('wakeUp').value = data.wakeUp || '';
+  document.getElementById('upDown').value = data.upDown || '';
+  document.getElementById('upDownCount').value = data.upDownCount || '';
+  document.getElementById('hindu').value = data.hindu || '';
+  document.getElementById('slept').value = data.slept || '';
+  document.getElementById('mobileNight').value = data.mobileNight || '';
+  document.getElementById('pushup').value = data.pushup || '';
+  document.getElementById('sirsasana').value = data.sirsasana || '';
+  document.getElementById('ms').value = data.ms || '';
+  document.getElementById('reviewText').value = data.review || '';
+
+  renderSlots(data); renderTodos(data); renderAnki(data); updatePerf(); updateStorageMeta();
+}
+
+function saveField(field, val) { getDayData(currentMonthId, currentDay)[field] = val; persist(); updatePerf(); }
+
+function renderSlots(data) {
+  const grid = document.getElementById('slotsGrid');
+  grid.innerHTML = '';
+  SLOTS.forEach(cfg => {
+    const st = data.slots[cfg.id];
+    const items = calcZeroBufferPomo(cfg, st.start);
+    const hrs = slotHours(st, cfg).toFixed(1);
+
+    const card = document.createElement('div');
+    card.className = 'slot-card ' + cfg.cls;
+
+    let bodyHtml = `
+      <div class="start-row">
+        <span>Start Time:</span>
+        <input type="time" data-slot-start="${cfg.id}" value="${st.start || cfg.defaultStart}" />
+      </div>
+    `;
+
+    if (st.pomoOn) {
+      if (items === null) {
+        bodyHtml += `<div class="slot-over">Slot Over (start time is past slot end)</div>`;
+      } else {
+        bodyHtml += items.map((it, idx) => {
+          const rowKey = `${currentMonthId}_${currentDay}_${cfg.id}_${idx}`;
+          const isRunning = activeTimer && activeTimer.key === rowKey;
+          return `
+            <div class="pomo-item${it.isBreak ? ' brk' : ''}${st.ticks[idx] ? ' done' : ''}${isRunning ? ' running' : ''}">
+              <label class="pomo-left">
+                <input type="checkbox" data-slot-tick="${cfg.id}:${idx}" ${st.ticks[idx] ? 'checked' : ''} />
+                <span class="pomo-text">${it.html}</span>
+              </label>
+              <div class="pomo-controls">
+                ${isRunning ? `<span class="row-timer" id="rt_${cfg.id}_${idx}">${fmtSec(activeTimer.remainSec)}</span>` : ''}
+                <button type="button" class="start-btn${isRunning ? ' active' : ''}" data-slot-timer="${cfg.id}:${idx}:${it.mins}">${isRunning ? 'Stop' : 'Start'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } else {
+      bodyHtml += `<textarea class="slot-note" data-slot-note="${cfg.id}" placeholder="Write what you studied in ${cfg.name}..."></textarea>`;
+    }
+
+    card.innerHTML = `
+      <div class="slot-head">
+        <span>${cfg.name}</span>
+        <button type="button" class="face-btn${st.pomoOn ? ' pomo-on' : ''}" data-face-toggle="${cfg.id}" aria-pressed="${st.pomoOn ? 'true' : 'false'}">
+          <span class="face-pill"><span class="face-knob"></span></span>
+          <span>${st.pomoOn ? 'Pomo' : 'Write'}</span>
+        </button>
+      </div>
+      <div class="slot-body">${bodyHtml}</div>
+      <div class="slot-foot">
+        <span>${st.pomoOn ? 'Pomodoro Face' : 'Writing Face'}</span>
+        <span>${hrs} hrs</span>
+      </div>
+    `;
+
+    const ta = card.querySelector(`[data-slot-note="${cfg.id}"]`);
+    if (ta) ta.value = st.note || '';
+    grid.appendChild(card);
+  });
+}
+
+// Event delegation for slot controls so flipping faces never loses binding
+document.getElementById('slotsGrid').addEventListener('click', function (ev) {
+  const faceBtn = ev.target.closest('[data-face-toggle]');
+  if (faceBtn) {
+    const slotId = Number(faceBtn.getAttribute('data-face-toggle'));
+    const data = getDayData(currentMonthId, currentDay);
+    data.slots[slotId].pomoOn = !data.slots[slotId].pomoOn;
+    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
+    persist();
+    renderSlots(data);
+    updatePerf();
+    return;
+  }
+
+  const timerBtn = ev.target.closest('[data-slot-timer]');
+  if (timerBtn) {
+    const [slotId, idx, mins] = timerBtn.getAttribute('data-slot-timer').split(':').map(Number);
+    toggleBlockTimer(slotId, idx, mins);
+  }
+});
+
+document.getElementById('slotsGrid').addEventListener('change', function (ev) {
+  const data = getDayData(currentMonthId, currentDay);
+  const startInp = ev.target.closest('[data-slot-start]');
+  if (startInp) {
+    const slotId = Number(startInp.getAttribute('data-slot-start'));
+    data.slots[slotId].start = startInp.value;
+    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
+    persist();
+    renderSlots(data);
+    updatePerf();
+    return;
+  }
+
+  const tickInp = ev.target.closest('[data-slot-tick]');
+  if (tickInp) {
+    const [slotId, idx] = tickInp.getAttribute('data-slot-tick').split(':').map(Number);
+    data.slots[slotId].ticks[idx] = tickInp.checked;
+    persist();
+    renderSlots(data);
+    updatePerf();
+  }
+});
+
+document.getElementById('slotsGrid').addEventListener('input', function (ev) {
+  const noteTa = ev.target.closest('[data-slot-note]');
+  if (!noteTa) return;
+  const slotId = Number(noteTa.getAttribute('data-slot-note'));
+  const data = getDayData(currentMonthId, currentDay);
+  data.slots[slotId].note = noteTa.value;
+  persist();
+});
+
+function renderTodos(data) {
+  const list = document.getElementById('todoList');
+  list.innerHTML = '';
+  data.todos.forEach((t, idx) => {
+    const row = document.createElement('div');
+    row.className = 'todo-row';
+    row.innerHTML = `<span>To-Do ${idx + 1}</span>
+      <input type="text" value="${(t.text || '').replace(/"/g, '&quot;')}" placeholder="Task (e.g., A.H Lec 4)" />
+      <select><option value="">—</option><option ${t.status === 'Done' ? 'selected' : ''}>Done</option><option ${t.status === 'Not Done' ? 'selected' : ''}>Not Done</option></select>`;
+    const inp = row.querySelector('input'), sel = row.querySelector('select');
+    inp.oninput = () => { t.text = inp.value; persist(); updatePerf(); };
+    sel.onchange = () => {
+      const prev = t.status; t.status = sel.value; persist(); updatePerf();
+      if (t.status === 'Done' && prev !== 'Done' && t.text.trim()) scheduleRevisions(t.text.trim());
+    };
+    list.appendChild(row);
+  });
+}
+
+function scheduleRevisions(rawTask) {
+  const clean = rawTask.replace(/^(↪\s*)+/, '').trim();
+  if (/^\[R\d+\]/i.test(clean)) return;
+  const m = getMonthObj(currentMonthId);
+  const base = new Date(Date.UTC(m.year, m.month, currentDay));
+  [1, 7, 13, 21].forEach(offset => {
+    const td = new Date(base.getTime() + offset * 86400000);
+    const ty = td.getUTCFullYear(), tm = td.getUTCMonth(), tday = td.getUTCDate();
+    const targetM = (ty === 2026 && tm === 11) ? 'DEC_26' : (ty === 2027 ? MONTHS[tm + 1].id : null);
+    if (!targetM) return;
+    const targetData = getDayData(targetM, tday);
+    const revText = `[R${offset}] ${clean}`;
+    if (targetData.todos.some(x => x.text.trim().toLowerCase() === revText.toLowerCase())) return;
+    const slot = targetData.todos.find(x => !x.text.trim());
+    if (slot) slot.text = revText;
+  });
+  persist();
+}
+
+function carryOverFromYesterday() {
+  const m = getMonthObj(currentMonthId);
+  const yest = new Date(Date.UTC(m.year, m.month, currentDay - 1));
+  const yy = yest.getUTCFullYear(), ym = yest.getUTCMonth(), yd = yest.getUTCDate();
+  const yMId = (yy === 2026 && ym === 11) ? 'DEC_26' : (yy === 2027 ? MONTHS[ym + 1].id : null);
+  if (!yMId || !db[`${yMId}_${yd}`]) { alert('No tasks found on yesterday.'); return; }
+  const today = getDayData(currentMonthId, currentDay);
+  let added = 0;
+  db[`${yMId}_${yd}`].todos.forEach(t => {
+    if (t.text && t.text.trim() && t.status !== 'Done') {
+      const task = '↪ ' + t.text.replace(/^(↪\s*)+/, '').trim();
+      if (!today.todos.some(x => x.text.trim() === task)) {
+        const empty = today.todos.find(x => !x.text.trim());
+        if (empty) { empty.text = task; added++; }
+      }
+    }
+  });
+  persist(); renderTodos(today);
+  alert(added > 0 ? `Carried over ${added} unfinished task(s).` : 'No new unfinished tasks to carry over.');
+}
+
+function renderAnki(data) {
+  const g = document.getElementById('ankiGrid');
+  g.innerHTML = '';
+  data.anki.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'anki-btn' + (v ? ' yes' : '');
+    b.textContent = `T${i + 1}${v ? ' ✓' : ''}`;
+    b.onclick = () => { data.anki[i] = !data.anki[i]; persist(); renderAnki(data); updatePerf(); };
+    g.appendChild(b);
+  });
+}
+
+function updatePerf() {
+  const st = calcDayStats(currentMonthId, currentDay);
+  document.getElementById('perfHrs').textContent = st.hrs.toFixed(1) + ' hrs';
+  document.getElementById('perfSub').textContent = `${st.done}/${st.total} Done • Anki ${st.anki}/4`;
+}
+
+function renderDash26() {
+  const m = getMonthObj('DEC_26');
+  let hrs = 0, anki = 0, up = 0, hindu = 0, rev = 0, done = 0, tot = 0;
+  for (let d = 1; d <= m.days; d++) {
+    const s = calcDayStats('DEC_26', d);
+    hrs += s.hrs; anki += s.anki; up += s.upDown; hindu += s.hindu; rev += s.reviewed; done += s.done; tot += s.total;
+  }
+  document.getElementById('d26Kpis').innerHTML =
+    `<div class="kpi"><div class="kpi-label">DEC 2026 Hours</div><div class="kpi-val">${hrs.toFixed(1)}</div></div>
+     <div class="kpi"><div class="kpi-label">To-Dos Done</div><div class="kpi-val">${done}/${tot}</div></div>
+     <div class="kpi"><div class="kpi-label">Anki (Yes)</div><div class="kpi-val">${anki}</div></div>
+     <div class="kpi"><div class="kpi-label">Days Reviewed</div><div class="kpi-val">${rev}</div></div>`;
+  document.getElementById('d26Table').innerHTML =
+    `<tr><td><b>DEC_26</b></td><td>31</td><td>${hrs.toFixed(1)}</td><td>${anki}</td><td>${up}</td><td>${hindu}</td><td>${rev}</td><td>${done} / ${tot}</td><td><button class="link-btn" type="button" onclick="openTab('DEC_26')">Open DEC_26 &rarr;</button></td></tr>`;
+}
+
+function renderDash27() {
+  let tH = 0, tA = 0, tU = 0, tHn = 0, tR = 0, tD = 0, tT = 0, rowsHtml = '';
+  for (let i = 1; i < MONTHS.length; i++) {
+    const m = MONTHS[i];
+    let hrs = 0, anki = 0, up = 0, hindu = 0, rev = 0, done = 0, tot = 0;
+    for (let d = 1; d <= m.days; d++) {
+      const s = calcDayStats(m.id, d);
+      hrs += s.hrs; anki += s.anki; up += s.upDown; hindu += s.hindu; rev += s.reviewed; done += s.done; tot += s.total;
+    }
+    tH += hrs; tA += anki; tU += up; tHn += hindu; tR += rev; tD += done; tT += tot;
+    rowsHtml += `<tr><td><button class="link-btn" type="button" onclick="openTab('${m.id}')">${m.label}</button></td><td>${m.days}</td><td>${hrs.toFixed(1)}</td><td>${anki}</td><td>${up}</td><td>${hindu}</td><td>${rev}</td><td>${done}</td><td>${tot}</td></tr>`;
+  }
+  document.getElementById('y27Kpis').innerHTML =
+    `<div class="kpi"><div class="kpi-label">Total Hours (2027)</div><div class="kpi-val">${tH.toFixed(1)}</div></div>
+     <div class="kpi"><div class="kpi-label">To-Dos Done</div><div class="kpi-val">${tD}/${tT}</div></div>
+     <div class="kpi"><div class="kpi-label">Anki (Yes)</div><div class="kpi-val">${tA}</div></div>
+     <div class="kpi"><div class="kpi-label">Days Reviewed</div><div class="kpi-val">${tR}</div></div>`;
+  document.getElementById('y27Table').innerHTML = rowsHtml +
+    `<tr style="font-weight:800;background:#e2e8f0;"><td>2027 TOTAL</td><td>365</td><td>${tH.toFixed(1)}</td><td>${tA}</td><td>${tU}</td><td>${tHn}</td><td>${tR}</td><td>${tD}</td><td>${tT}</td></tr>`;
+}
+
+function renderHabitsTab() {
+  const m = getMonthObj(currentMonthId);
+  document.getElementById('habitsTitle').textContent = `HABITS — ${m.label} (50 Marks/Day)`;
+  let html = '';
+  for (let d = 1; d <= m.days; d++) {
+    const data = getDayData(m.id, d), s = calcDayStats(m.id, d);
+    const wd = new Date(m.year, m.month, d).toLocaleDateString('en-US', { weekday: 'short' });
+    const slTxt = id => {
+      const sl = data.slots[id];
+      if (sl.note && sl.note.trim()) return '✓ Note';
+      if (sl.ticks && sl.ticks.some(Boolean)) return '✓ ' + slotHours(sl, SLOTS[id - 1]).toFixed(1) + 'h';
+      return '—';
+    };
+    html += `<tr><td><button class="link-btn" type="button" onclick="currentDay=${d};openTab('${m.id}')">${m.label.replace('_26', '')} ${d} (${wd})</button></td>
+      <td>${data.wakeUp || '—'}</td><td>${data.upDown || '—'}</td><td>${data.upDownCount || '—'}</td>
+      <td>${data.hindu || '—'}</td><td>${data.pushup || '—'}</td><td>${data.sirsasana || '—'}</td><td>${data.ms || '—'}</td>
+      <td>${data.mobileNight || '—'}</td>
+      <td>${slTxt(1)}</td><td>${slTxt(2)}</td><td>${slTxt(3)}</td><td>${slTxt(4)}</td>
+      <td>${data.slept || '—'}</td><td><b>${s.habitMarks} / 50</b></td></tr>`;
+  }
+  document.getElementById('habitsTableBody').innerHTML = html;
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Standalone_2027_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+function importJson(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(String(r.result || '{}'));
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+      db = Object.assign({}, db, parsed);
+      persist(); openTab(activeTab); alert('Backup restored!');
+    } catch { alert('Invalid JSON file.'); }
+  };
+  r.readAsText(file);
+}
+function exportCsv() {
+  const rows = [['Key','WakeUp','UP_DOWN','Reps_101_300','Hindu','Pushup_1_200','Sirsasana','MS','Slept','MobileNight','TotalHrs','S1_Hrs','S1_Note','S2_Hrs','S2_Note','S3_Hrs','S3_Note','S4_Hrs','S4_Note','TodosDone','TotalTodos','AnkiYes','Review']];
+  Object.keys(db).sort().forEach(k => {
+    const parts = k.split('_');
+    const mId = parts.length === 3 ? `${parts[0]}_${parts[1]}` : parts[0];
+    const dy = Number(parts[parts.length - 1]);
+    const d = getDayData(mId, dy), s = calcDayStats(mId, dy);
+    const sh = id => slotHours(d.slots[id], SLOTS[id - 1]).toFixed(2);
+    const sn = id => (d.slots[id]?.note || '').replace(/\n/g, ' | ');
+    rows.push([k, d.wakeUp, d.upDown, d.upDownCount, d.hindu, d.pushup, d.sirsasana, d.ms, d.slept, d.mobileNight, s.hrs.toFixed(2), sh(1), sn(1), sh(2), sn(2), sh(3), sn(3), sh(4), sn(4), s.done, s.total, s.anki, (d.review || '').replace(/\n/g, ' | ')]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Standalone_2027_Export_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+}
+
+openTab('DEC_26');
+</script>
+</body>
+</html>
