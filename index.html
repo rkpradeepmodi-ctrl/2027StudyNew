@@ -228,6 +228,11 @@
   .tab-btn.dash.active { background: #1e3a8a; color: #fff; }
   .tab-btn.habits { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
   .tab-btn.habits.active { background: #b45309; color: #fff; }
+  @media print {
+  .actions, .bottom-tabs, .day-grid { display: none !important; }
+  body { background: #fff !important; padding-bottom: 0 !important; }
+  .slot-card, .panel, .habit-box { break-inside: avoid; }
+}
 </style>
 </head>
 <body>
@@ -245,6 +250,7 @@
         <button class="btn" type="button" onclick="jumpToday()">Today</button>
       </div>
       <div class="actions">
+        <button class="btn" type="button" onclick="window.print()">Print</button>
         <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
         <button class="btn" type="button" onclick="exportJson()">Backup JSON</button>
         <button class="btn" type="button" onclick="document.getElementById('importFile').click()">Restore</button>
