@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Study &amp; Habits Tracker (2026–2027 Offline)</title>
 <style>
   :root {
@@ -28,13 +28,9 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.35;
-    padding-bottom: 76px;
+    padding-bottom: 68px;
   }
   .container { max-width: 1320px; margin: 0 auto; padding: 10px 12px; }
-  #errBanner {
-    display: none; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700;
-  }
 
   .top-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -97,7 +93,7 @@
   .slot-4 { border-color: #c4b5fd; background: var(--s4-bg); }
 
   .slot-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 10px 12px; color: #fff; font-weight: 800; font-size: 13px;
   }
   .slot-1 .slot-head { background: var(--s1); }
@@ -105,54 +101,26 @@
   .slot-3 .slot-head { background: var(--s3); }
   .slot-4 .slot-head { background: var(--s4); }
 
-  .face-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid rgba(255,255,255,0.85); border-radius: 999px;
-    padding: 4px 9px 4px 5px; background: rgba(15,23,42,0.32); color: #fff;
-    font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    touch-action: manipulation;
+  .toggle-a {
+    display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.28);
+    border: 1px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 3px 9px;
+    font-size: 11.5px; font-weight: 800; cursor: pointer;
   }
-  .face-pill {
-    position: relative; width: 32px; height: 18px; border-radius: 999px;
-    background: rgba(255,255,255,0.4); transition: background 0.18s ease;
-  }
-  .face-knob {
-    position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
-    border-radius: 50%; background: #fff; transition: transform 0.18s ease;
-  }
-  .face-btn.pomo-on { background: #fff; color: #0f172a; }
-  .face-btn.pomo-on .face-pill { background: #0f172a; }
-  .face-btn.pomo-on .face-knob { transform: translateX(14px); background: #fff; }
+  .toggle-a input { margin: 0; accent-color: #0284c7; cursor: pointer; }
 
-  .slot-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .slot-body { padding: 11px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
   .start-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
   .start-row input {
     border: 1px solid var(--border); border-radius: 7px; padding: 4px 8px;
     background: #fff; font-size: 13px; font-weight: 600;
   }
-
   .pomo-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 12px;
+    display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f0;
+    border-radius: 9px; padding: 8px 10px; font-size: 12.5px; cursor: pointer;
   }
   .pomo-item.brk { background: #f8fafc; border-style: dashed; color: #475569; }
-  .pomo-item.done .pomo-text { opacity: 0.55; text-decoration: line-through; }
-  .pomo-item.running { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 1px #93c5fd; }
-  .pomo-left { display: flex; align-items: center; gap: 7px; cursor: pointer; flex: 1; min-width: 0; }
-  .pomo-left input { width: 15px; height: 15px; accent-color: #2563eb; margin: 0; cursor: pointer; flex-shrink: 0; }
-  .pomo-text { font-weight: 600; }
-  .pomo-text u { text-decoration: underline; text-underline-offset: 2px; font-weight: 800; }
-  .pomo-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-  .row-timer {
-    font-size: 11px; font-weight: 800; color: #1d4ed8; font-variant-numeric: tabular-nums;
-    background: #dbeafe; padding: 2px 5px; border-radius: 5px;
-  }
-  .start-btn {
-    border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
-    border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer;
-  }
-  .start-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-
+  .pomo-item.done { opacity: 0.65; text-decoration: line-through; }
+  .pomo-item input { width: 16px; height: 16px; accent-color: #2563eb; margin: 0; cursor: pointer; }
   .slot-over {
     color: var(--danger); background: var(--danger-bg); padding: 9px 11px;
     border-radius: 9px; font-size: 12.5px; font-weight: 700;
@@ -189,16 +157,13 @@
   }
   .anki-btn.yes { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
 
-  .mini-habits { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
-  .mini-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; align-items: center; }
-  .mini-row label { font-size: 12.5px; font-weight: 700; color: var(--navy); }
-  .mini-row input, .mini-row select {
-    width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
-    font-size: 12.5px; background: #fff; color: var(--text);
+  .timer-box {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
   }
-
+  .timer-val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
   .save-msg { font-size: 11.5px; color: var(--ok); font-weight: 700; margin-top: 8px; }
-  .diag-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); }
 
   .view-section { display: none; }
   .view-section.active { display: block; }
@@ -228,17 +193,37 @@
   .tab-btn.dash.active { background: #1e3a8a; color: #fff; }
   .tab-btn.habits { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
   .tab-btn.habits.active { background: #b45309; color: #fff; }
+
   @media print {
-  .actions, .bottom-tabs, .day-grid { display: none !important; }
-  body { background: #fff !important; padding-bottom: 0 !important; }
-  .slot-card, .panel, .habit-box { break-inside: avoid; }
-}
+    @page { size: landscape; margin: 5mm; }
+    html, body {
+      width: 100%;
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .actions, .bottom-tabs, .day-grid { display: none !important; }
+    .container {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0 !important;
+      zoom: 0.68;
+    }
+    .top-bar, .habit-strip, .slots-grid, .lower-grid, .panel {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .slots-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }
+    .lower-grid { grid-template-columns: 1.45fr 0.85fr 1fr !important; gap: 6px !important; }
+    .slot-card { min-height: 0 !important; }
+    .slot-note { min-height: 90px !important; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <div id="errBanner"></div>
-
   <div id="view-MONTH" class="view-section active">
     <div class="top-bar">
       <div class="date-nav">
@@ -250,11 +235,11 @@
         <button class="btn" type="button" onclick="jumpToday()">Today</button>
       </div>
       <div class="actions">
-        <button class="btn" type="button" onclick="window.print()">Print</button>
+        <button class="btn btn-primary" type="button" onclick="printStandaloneSafe()">Print</button>
+        <button class="btn" type="button" onclick="saveDayPhoto()">Save Photo</button>
         <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
         <button class="btn" type="button" onclick="exportJson()">Backup JSON</button>
         <button class="btn" type="button" onclick="document.getElementById('importFile').click()">Restore</button>
-        <button class="btn" type="button" onclick="forceReloadClean()">Reload</button>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
       </div>
     </div>
@@ -272,7 +257,7 @@
           <select id="upDown" style="width:52%;" onchange="saveField('upDown', this.value)">
             <option value="">—</option><option>Yes</option><option>No</option>
           </select>
-          <input type="number" id="upDownCount" min="101" max="300" placeholder="101–300" style="width:48%;" oninput="saveField('upDownCount', this.value)" onblur="clampReps(this, 101, 300, 'upDownCount')" />
+          <input type="number" id="upDownCount" min="101" max="300" placeholder="101–300" style="width:48%;" oninput="saveField('upDownCount', this.value)" onblur="clampReps(this)" />
         </div>
       </div>
       <div class="habit-box">
@@ -303,7 +288,7 @@
     <div class="lower-grid">
       <div class="panel">
         <div class="todo-header">
-          <h2>Daily To-Dos (Mark &ldquo;Done&rdquo; &rarr; Auto 1–7–13–21)</h2>
+          <h2>Daily To-Dos (Mark &ldquo;Done&rdquo; &rarr; Auto 1–7–21)</h2>
           <button class="btn" type="button" onclick="carryOverFromYesterday()">&#8618; Carryover Yesterday</button>
         </div>
         <div id="todoList"></div>
@@ -312,33 +297,26 @@
       <div class="panel">
         <h2>Make Anki (T1–T4)</h2>
         <div class="anki-grid" id="ankiGrid"></div>
-        <div class="mini-habits">
-          <div class="mini-row">
-            <label for="pushup">Pushup</label>
-            <input type="number" id="pushup" min="1" max="200" placeholder="1–200" oninput="saveField('pushup', this.value)" onblur="clampReps(this, 1, 200, 'pushup')" />
+        <h2>Focus Timer</h2>
+        <div class="timer-box">
+          <span class="timer-val" id="timerDisplay">25:00</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn" type="button" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+            <button class="btn" type="button" onclick="setTimerPreset(25)">Reset</button>
           </div>
-          <div class="mini-row">
-            <label for="sirsasana">Sirsasana</label>
-            <select id="sirsasana" onchange="saveField('sirsasana', this.value)">
-              <option value="">—</option><option>Yes</option><option>No</option>
-            </select>
-          </div>
-          <div class="mini-row">
-            <label for="ms">M.S</label>
-            <select id="ms" onchange="saveField('ms', this.value)">
-              <option value="">—</option><option>Yes</option><option>No</option>
-            </select>
-          </div>
+        </div>
+        <div class="preset-row">
+          <button class="btn" type="button" onclick="setTimerPreset(25)">25m</button>
+          <button class="btn" type="button" onclick="setTimerPreset(44)">44m</button>
+          <button class="btn" type="button" onclick="setTimerPreset(50)">50m</button>
+          <button class="btn" type="button" onclick="setTimerPreset(10)">10m Br</button>
         </div>
       </div>
 
       <div class="panel" style="display:flex;flex-direction:column;">
         <h2>Review Day</h2>
         <textarea id="reviewText" class="slot-note" style="min-height:115px;" placeholder="• What went well today?&#10;• What to fix tomorrow?" oninput="saveField('review', this.value)"></textarea>
-        <div class="diag-bar">
-          <span class="save-msg" id="saveStatus" style="margin:0;">&#10003; Saved locally (offline)</span>
-          <span id="storageMeta">0 days stored</span>
-        </div>
+        <div class="save-msg" id="saveStatus">&#10003; Saved locally (offline)</div>
       </div>
     </div>
   </div>
@@ -378,7 +356,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Date</th><th>Wake Up</th><th>UP/DOWN</th><th>Reps</th><th>Hindu</th><th>Pushup</th><th>Sirsasana</th><th>M.S</th><th>Mobile Night</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Slept</th><th>Marks / 50</th></tr>
+            <tr><th>Date</th><th>Wake Up</th><th>UP/DOWN</th><th>Reps</th><th>Hindu</th><th>Mobile Night</th><th>Slot 1</th><th>Slot 2</th><th>Slot 3</th><th>Slot 4</th><th>Slept</th><th>Marks / 50</th></tr>
           </thead>
           <tbody id="habitsTableBody"></tbody>
         </table>
@@ -407,16 +385,7 @@
 </div>
 
 <script>
-function showRuntimeError(msg) {
-  const b = document.getElementById('errBanner');
-  if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg; }
-}
-window.addEventListener('error', function (ev) { showRuntimeError(ev.message || 'Unknown error'); });
-window.addEventListener('unhandledrejection', function (ev) {
-  showRuntimeError((ev.reason && ev.reason.message) || 'Async error');
-});
-
-const STORAGE_KEY = 'upsc_2027_standalone_v2';
+const STORAGE_KEY = 'upsc_2027_standalone_v1';
 
 const MONTHS = [
   { id: 'DEC_26', label: 'DEC_26', year: 2026, month: 11, days: 31 },
@@ -435,10 +404,10 @@ const MONTHS = [
 ];
 
 const SLOTS = [
-  { id: 1, name: 'Slot 1 (8:00–10:30 AM)',   endH: 10, endM: 30, defaultStart: '08:00', wStar: 48,  wMax: 55,  cls: 'slot-1' },
-  { id: 2, name: 'Slot 2 (11:00–1:30 PM)',   endH: 13, endM: 30, defaultStart: '11:00', wStar: 48,  wMax: 55,  cls: 'slot-2' },
-  { id: 3, name: 'Slot 3 (2:30–4:30 PM)',    endH: 16, endM: 30, defaultStart: '14:30', wStar: 35,  wMax: 45,  cls: 'slot-3' },
-  { id: 4, name: 'Slot 4 (5:00–9:00 PM PW)', endH: 21, endM: 0,  defaultStart: '17:00', wStar: 115, wMax: 120, cls: 'slot-4' }
+  { id: 1, name: 'Slot 1 (8:00–10:30 AM)',   endH: 10, endM: 30, defaultStart: '08:00', wStar: 48,  wMax: 55,  cls: 'slot-1', color: '#0284c7' },
+  { id: 2, name: 'Slot 2 (11:00–1:30 PM)',   endH: 13, endM: 30, defaultStart: '11:00', wStar: 48,  wMax: 55,  cls: 'slot-2', color: '#059669' },
+  { id: 3, name: 'Slot 3 (2:30–4:30 PM)',    endH: 16, endM: 30, defaultStart: '14:30', wStar: 35,  wMax: 45,  cls: 'slot-3', color: '#d97706' },
+  { id: 4, name: 'Slot 4 (5:00–9:00 PM PW)', endH: 21, endM: 0,  defaultStart: '17:00', wStar: 115, wMax: 120, cls: 'slot-4', color: '#7c3aed' }
 ];
 
 let db = {};
@@ -447,7 +416,23 @@ try { db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch 
 let activeTab = 'DEC_26';
 let currentMonthId = 'DEC_26';
 let currentDay = 31;
-let activeTimer = null;
+
+function isStandaloneHomeScreen() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function printStandaloneSafe() {
+  if (isStandaloneHomeScreen()) {
+    saveDayPhoto();
+    alert('Home Screen app mode cannot always open AirPrint directly, so a printable PNG photo was saved. For a 1-page PDF print sheet, open this URL in Safari and tap Print.');
+    return;
+  }
+  try {
+    window.print();
+  } catch (_) {
+    saveDayPhoto();
+  }
+}
 
 function getMonthObj(mId) { return MONTHS.find(m => m.id === mId) || MONTHS[0]; }
 
@@ -461,9 +446,6 @@ function getDayData(mId, d) {
   entry.hindu = entry.hindu || '';
   entry.slept = entry.slept || '';
   entry.mobileNight = entry.mobileNight || '';
-  entry.pushup = entry.pushup || '';
-  entry.sirsasana = entry.sirsasana || '';
-  entry.ms = entry.ms || '';
   entry.review = entry.review || '';
   if (!Array.isArray(entry.anki) || entry.anki.length !== 4) entry.anki = [false, false, false, false];
   if (!Array.isArray(entry.todos) || entry.todos.length !== 6) {
@@ -476,7 +458,7 @@ function getDayData(mId, d) {
       pomoOn: cur.pomoOn !== undefined ? Boolean(cur.pomoOn) : true,
       start: typeof cur.start === 'string' && cur.start ? cur.start : cfg.defaultStart,
       note: typeof cur.note === 'string' ? cur.note : '',
-      ticks: Array.isArray(cur.ticks) ? cur.ticks.slice(0, 12) : [false, false, false, false, false]
+      ticks: Array.isArray(cur.ticks) ? cur.ticks.slice(0, 8) : [false, false, false, false, false]
     };
   });
   return entry;
@@ -486,28 +468,14 @@ function persist() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
   const el = document.getElementById('saveStatus');
   if (el) el.textContent = '✓ Saved locally ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  updateStorageMeta();
 }
 
-function updateStorageMeta() {
-  const meta = document.getElementById('storageMeta');
-  if (!meta) return;
-  const count = Object.keys(db).length;
-  meta.textContent = `${count} day${count === 1 ? '' : 's'} stored`;
-}
-
-function forceReloadClean() {
-  const url = new URL(window.location.href);
-  url.searchParams.set('v', String(Date.now()).slice(-6));
-  window.location.replace(url.toString());
-}
-
-function clampReps(input, minVal, maxVal, field) {
+function clampReps(input) {
   if (input.value === '') return;
   const n = Number(input.value);
   if (Number.isNaN(n)) return;
-  input.value = String(Math.max(minVal, Math.min(maxVal, Math.round(n))));
-  saveField(field, input.value);
+  input.value = String(Math.max(101, Math.min(300, Math.round(n))));
+  saveField('upDownCount', input.value);
 }
 
 function fmtMin(m) {
@@ -518,33 +486,24 @@ function fmtMin(m) {
   return `${h12}:${mm}`;
 }
 
-function fmtSec(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  const hh = Math.floor(s / 3600);
-  const mm = Math.floor((s % 3600) / 60);
-  const ss = s % 60;
-  return hh > 0 ? `${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}` : `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
-}
-
 function calcZeroBufferPomo(cfg, startStr) {
   if (!startStr || !startStr.includes(':')) return [];
   const [hh, mm] = startStr.split(':').map(Number);
-  if (Number.isNaN(hh) || Number.isNaN(mm)) return [];
   const startMin = hh * 60 + mm;
   const endMin = cfg.endH * 60 + cfg.endM;
   const R = endMin - startMin;
   if (R <= 0) return null;
   if (cfg.id === 4) {
-    if (R <= 120) return [{ html: `${fmtMin(startMin)}–<u>${fmtMin(endMin)}</u>`, mins: R, isBreak: false }];
+    if (R <= 120) return [{ text: `${fmtMin(startMin)}–${fmtMin(endMin)} (${R}m)`, mins: R, isBreak: false }];
     const d1 = Math.floor((R - 10) / 2);
     const d2 = R - 10 - d1;
     return [
-      { html: `${fmtMin(startMin)}–<u>${fmtMin(startMin + d1)}</u> (PW 1)`, mins: d1, isBreak: false },
-      { html: `<u>10m</u> [Br]`, mins: 10, isBreak: true },
-      { html: `${fmtMin(startMin + d1 + 10)}–<u>${fmtMin(endMin)}</u> (PW 2)`, mins: d2, isBreak: false }
+      { text: `${fmtMin(startMin)}–${fmtMin(startMin + d1)} (${d1}m) PW Class 1`, mins: d1, isBreak: false },
+      { text: '10m [Br]', mins: 10, isBreak: true },
+      { text: `${fmtMin(startMin + d1 + 10)}–${fmtMin(endMin)} (${d2}m) PW Class 2`, mins: d2, isBreak: false }
     ];
   }
-  if (R < 20) return [{ html: `${fmtMin(startMin)}–<u>${fmtMin(endMin)}</u>`, mins: R, isBreak: false }];
+  if (R < 20) return [{ text: `Sprint: ${fmtMin(startMin)}–${fmtMin(endMin)} (${R}m)`, mins: R, isBreak: false }];
   const alpha = 0.2, ws = cfg.wStar, wm = cfg.wMax;
   const nStar = (R + alpha * ws) / ((1 + alpha) * ws);
   const nMin = Math.max(1, Math.ceil((R + alpha * wm) / ((1 + alpha) * wm)));
@@ -562,9 +521,9 @@ function calcZeroBufferPomo(cfg, startStr) {
   let cur = startMin;
   for (let i = 0; i < chosen.n; i++) {
     const dur = wBase + (i < rem ? 1 : 0);
-    out.push({ html: `${fmtMin(cur)}–<u>${fmtMin(cur + dur)}</u>`, mins: dur, isBreak: false });
+    out.push({ text: `${fmtMin(cur)}–${fmtMin(cur + dur)} (${dur}m)`, mins: dur, isBreak: false });
     cur += dur;
-    if (i < chosen.n - 1) { out.push({ html: `<u>${chosen.b}m</u> [Br]`, mins: chosen.b, isBreak: true }); cur += chosen.b; }
+    if (i < chosen.n - 1) { out.push({ text: `${chosen.b}m [Br]`, mins: chosen.b, isBreak: true }); cur += chosen.b; }
   }
   return out;
 }
@@ -576,41 +535,12 @@ function slotHours(st, cfg) {
   return min / 60;
 }
 
-function stopActiveTimer() {
-  if (activeTimer && activeTimer.intervalId) clearInterval(activeTimer.intervalId);
-  activeTimer = null;
-}
-
-function toggleBlockTimer(slotId, idx, mins) {
-  const key = `${currentMonthId}_${currentDay}_${slotId}_${idx}`;
-  if (activeTimer && activeTimer.key === key) { stopActiveTimer(); renderSlots(getDayData(currentMonthId, currentDay)); return; }
-  stopActiveTimer();
-  activeTimer = {
-    key, slotId, idx, remainSec: Math.max(1, Math.round(mins * 60)),
-    intervalId: setInterval(() => {
-      if (!activeTimer) return;
-      activeTimer.remainSec--;
-      const span = document.getElementById(`rt_${slotId}_${idx}`);
-      if (span) span.textContent = fmtSec(activeTimer.remainSec);
-      if (activeTimer.remainSec <= 0) {
-        const doneSlot = activeTimer.slotId, doneIdx = activeTimer.idx;
-        stopActiveTimer();
-        const d = getDayData(currentMonthId, currentDay);
-        d.slots[doneSlot].ticks[doneIdx] = true;
-        persist(); renderSlots(d); updatePerf();
-        alert('Time complete!');
-      }
-    }, 1000)
-  };
-  renderSlots(getDayData(currentMonthId, currentDay));
-}
-
 function hasAnyData(mId, d) {
   const data = db[`${mId}_${d}`];
   if (!data) return false;
-  if (data.wakeUp || data.upDown || data.upDownCount || data.hindu || data.slept || data.mobileNight || data.pushup || data.sirsasana || data.ms || (data.review && data.review.trim())) return true;
+  if (data.wakeUp || data.upDown || data.upDownCount || data.hindu || data.slept || data.mobileNight || (data.review && data.review.trim())) return true;
   if (data.anki && data.anki.some(Boolean)) return true;
-  if (data.todos && data.todos.some(t => t && t.text && t.text.trim())) return true;
+  if (data.todos && data.todos.some(t => t.text && t.text.trim())) return true;
   for (let s = 1; s <= 4; s++) {
     const sl = data.slots && data.slots[s];
     if (sl && ((sl.note && sl.note.trim()) || (sl.ticks && sl.ticks.some(Boolean)))) return true;
@@ -619,14 +549,15 @@ function hasAnyData(mId, d) {
 }
 
 function calcDayStats(mId, d) {
-  const data = getDayData(mId, d);
+  const data = db[`${mId}_${d}`];
+  if (!data) return { hrs: 0, anki: 0, upDown: 0, hindu: 0, reviewed: 0, done: 0, total: 0, habitMarks: 0 };
   const hrs = SLOTS.reduce((acc, cfg) => acc + slotHours(data.slots[cfg.id], cfg), 0);
   const anki = data.anki ? data.anki.filter(Boolean).length : 0;
   const upDown = data.upDown === 'Yes' ? 1 : 0;
   const hindu = data.hindu === 'Yes' ? 1 : 0;
   const reviewed = (data.review && data.review.trim()) ? 1 : 0;
-  const total = data.todos ? data.todos.filter(t => t && t.text && t.text.trim()).length : 0;
-  const done = data.todos ? data.todos.filter(t => t && t.text && t.text.trim() && t.status === 'Done').length : 0;
+  const total = data.todos ? data.todos.filter(t => t.text && t.text.trim()).length : 0;
+  const done = data.todos ? data.todos.filter(t => t.text && t.text.trim() && t.status === 'Done').length : 0;
   const sleptOk = (data.slept && data.slept >= '18:00' && data.slept < '23:00') ? 1 : 0;
   let slotMarks = 0;
   for (let s = 1; s <= 4; s++) {
@@ -637,10 +568,10 @@ function calcDayStats(mId, d) {
 }
 
 function toggleDayGrid() { document.getElementById('dayGridWrap').classList.toggle('open'); }
-function setDay(d) { const m = getMonthObj(currentMonthId); currentDay = Math.max(1, Math.min(m.days, d)); stopActiveTimer(); renderMonthView(); }
+function setDay(d) { const m = getMonthObj(currentMonthId); currentDay = Math.max(1, Math.min(m.days, d)); renderMonthView(); }
 
 function openTab(tabId) {
-  activeTab = tabId; stopActiveTimer();
+  activeTab = tabId;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
   if (tabId === 'DASH_26') { document.getElementById('view-DASH_26').classList.add('active'); renderDash26(); }
@@ -659,8 +590,9 @@ function jumpToday() {
   const now = new Date();
   if (now.getFullYear() === 2026 && now.getMonth() === 11) { currentMonthId = 'DEC_26'; currentDay = now.getDate(); }
   else if (now.getFullYear() === 2027) {
-    currentMonthId = (MONTHS[now.getMonth() + 1] && MONTHS[now.getMonth() + 1].id) || 'DEC';
-    currentDay = Math.min(now.getDate(), getMonthObj(currentMonthId).days);
+    const monthObj = MONTHS[now.getMonth() + 1] || MONTHS[MONTHS.length - 1];
+    currentMonthId = monthObj.id;
+    currentDay = Math.min(now.getDate(), monthObj.days);
   } else { currentMonthId = 'DEC_26'; currentDay = 31; }
   openTab(currentMonthId);
 }
@@ -695,7 +627,7 @@ function renderMonthView() {
     b.type = 'button';
     b.className = 'day-pill' + (d === currentDay ? ' active' : '') + (hasAnyData(m.id, d) ? ' has-data' : '');
     b.textContent = d;
-    b.onclick = () => { currentDay = d; stopActiveTimer(); renderMonthView(); };
+    b.onclick = () => { currentDay = d; renderMonthView(); };
     dg.appendChild(b);
   }
 
@@ -706,12 +638,9 @@ function renderMonthView() {
   document.getElementById('hindu').value = data.hindu || '';
   document.getElementById('slept').value = data.slept || '';
   document.getElementById('mobileNight').value = data.mobileNight || '';
-  document.getElementById('pushup').value = data.pushup || '';
-  document.getElementById('sirsasana').value = data.sirsasana || '';
-  document.getElementById('ms').value = data.ms || '';
   document.getElementById('reviewText').value = data.review || '';
 
-  renderSlots(data); renderTodos(data); renderAnki(data); updatePerf(); updateStorageMeta();
+  renderSlots(data); renderTodos(data); renderAnki(data); updatePerf();
 }
 
 function saveField(field, val) { getDayData(currentMonthId, currentDay)[field] = val; persist(); updatePerf(); }
@@ -727,111 +656,52 @@ function renderSlots(data) {
     const card = document.createElement('div');
     card.className = 'slot-card ' + cfg.cls;
 
-    let bodyHtml = `
-      <div class="start-row">
-        <span>Start Time:</span>
-        <input type="time" data-slot-start="${cfg.id}" value="${st.start || cfg.defaultStart}" />
-      </div>
-    `;
+    const head = document.createElement('div');
+    head.className = 'slot-head';
+    head.innerHTML = `<span>${cfg.name}</span><label class="toggle-a"><input type="checkbox" ${st.pomoOn ? 'checked' : ''} /> A</label>`;
+    head.querySelector('input').onchange = e => { st.pomoOn = e.target.checked; persist(); renderSlots(data); updatePerf(); };
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'slot-body';
+    const sr = document.createElement('div');
+    sr.className = 'start-row';
+    sr.innerHTML = `<span>Start Time:</span><input type="time" value="${st.start || cfg.defaultStart}" />`;
+    sr.querySelector('input').onchange = e => { st.start = e.target.value; persist(); renderSlots(data); updatePerf(); };
+    body.appendChild(sr);
 
     if (st.pomoOn) {
       if (items === null) {
-        bodyHtml += `<div class="slot-over">Slot Over (start time is past slot end)</div>`;
+        const over = document.createElement('div');
+        over.className = 'slot-over';
+        over.textContent = 'Slot Over (start time is past slot end)';
+        body.appendChild(over);
       } else {
-        bodyHtml += items.map((it, idx) => {
-          const rowKey = `${currentMonthId}_${currentDay}_${cfg.id}_${idx}`;
-          const isRunning = activeTimer && activeTimer.key === rowKey;
-          return `
-            <div class="pomo-item${it.isBreak ? ' brk' : ''}${st.ticks[idx] ? ' done' : ''}${isRunning ? ' running' : ''}">
-              <label class="pomo-left">
-                <input type="checkbox" data-slot-tick="${cfg.id}:${idx}" ${st.ticks[idx] ? 'checked' : ''} />
-                <span class="pomo-text">${it.html}</span>
-              </label>
-              <div class="pomo-controls">
-                ${isRunning ? `<span class="row-timer" id="rt_${cfg.id}_${idx}">${fmtSec(activeTimer.remainSec)}</span>` : ''}
-                <button type="button" class="start-btn${isRunning ? ' active' : ''}" data-slot-timer="${cfg.id}:${idx}:${it.mins}">${isRunning ? 'Stop' : 'Start'}</button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        items.forEach((it, idx) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'pomo-item' + (it.isBreak ? ' brk' : '') + (st.ticks[idx] ? ' done' : '');
+          lbl.innerHTML = `<input type="checkbox" ${st.ticks[idx] ? 'checked' : ''} /><span>${it.text}</span>`;
+          lbl.querySelector('input').onchange = e => { st.ticks[idx] = e.target.checked; persist(); renderSlots(data); updatePerf(); };
+          body.appendChild(lbl);
+        });
       }
     } else {
-      bodyHtml += `<textarea class="slot-note" data-slot-note="${cfg.id}" placeholder="Write what you studied in ${cfg.name}..."></textarea>`;
+      const ta = document.createElement('textarea');
+      ta.className = 'slot-note';
+      ta.placeholder = `Write what you studied in ${cfg.name}...`;
+      ta.value = st.note || '';
+      ta.oninput = e => { st.note = e.target.value; persist(); };
+      body.appendChild(ta);
     }
+    card.appendChild(body);
 
-    card.innerHTML = `
-      <div class="slot-head">
-        <span>${cfg.name}</span>
-        <button type="button" class="face-btn${st.pomoOn ? ' pomo-on' : ''}" data-face-toggle="${cfg.id}" aria-pressed="${st.pomoOn ? 'true' : 'false'}">
-          <span class="face-pill"><span class="face-knob"></span></span>
-          <span>${st.pomoOn ? 'Pomo' : 'Write'}</span>
-        </button>
-      </div>
-      <div class="slot-body">${bodyHtml}</div>
-      <div class="slot-foot">
-        <span>${st.pomoOn ? 'Pomodoro Face' : 'Writing Face'}</span>
-        <span>${hrs} hrs</span>
-      </div>
-    `;
-
-    const ta = card.querySelector(`[data-slot-note="${cfg.id}"]`);
-    if (ta) ta.value = st.note || '';
+    const foot = document.createElement('div');
+    foot.className = 'slot-foot';
+    foot.innerHTML = `<span>${st.pomoOn ? 'Pomodoro Face' : 'Writing Face'}</span><span>${hrs} hrs</span>`;
+    card.appendChild(foot);
     grid.appendChild(card);
   });
 }
-
-// Event delegation for slot controls so flipping faces never loses binding
-document.getElementById('slotsGrid').addEventListener('click', function (ev) {
-  const faceBtn = ev.target.closest('[data-face-toggle]');
-  if (faceBtn) {
-    const slotId = Number(faceBtn.getAttribute('data-face-toggle'));
-    const data = getDayData(currentMonthId, currentDay);
-    data.slots[slotId].pomoOn = !data.slots[slotId].pomoOn;
-    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
-    persist();
-    renderSlots(data);
-    updatePerf();
-    return;
-  }
-
-  const timerBtn = ev.target.closest('[data-slot-timer]');
-  if (timerBtn) {
-    const [slotId, idx, mins] = timerBtn.getAttribute('data-slot-timer').split(':').map(Number);
-    toggleBlockTimer(slotId, idx, mins);
-  }
-});
-
-document.getElementById('slotsGrid').addEventListener('change', function (ev) {
-  const data = getDayData(currentMonthId, currentDay);
-  const startInp = ev.target.closest('[data-slot-start]');
-  if (startInp) {
-    const slotId = Number(startInp.getAttribute('data-slot-start'));
-    data.slots[slotId].start = startInp.value;
-    if (activeTimer && activeTimer.slotId === slotId) stopActiveTimer();
-    persist();
-    renderSlots(data);
-    updatePerf();
-    return;
-  }
-
-  const tickInp = ev.target.closest('[data-slot-tick]');
-  if (tickInp) {
-    const [slotId, idx] = tickInp.getAttribute('data-slot-tick').split(':').map(Number);
-    data.slots[slotId].ticks[idx] = tickInp.checked;
-    persist();
-    renderSlots(data);
-    updatePerf();
-  }
-});
-
-document.getElementById('slotsGrid').addEventListener('input', function (ev) {
-  const noteTa = ev.target.closest('[data-slot-note]');
-  if (!noteTa) return;
-  const slotId = Number(noteTa.getAttribute('data-slot-note'));
-  const data = getDayData(currentMonthId, currentDay);
-  data.slots[slotId].note = noteTa.value;
-  persist();
-});
 
 function renderTodos(data) {
   const list = document.getElementById('todoList');
@@ -846,18 +716,18 @@ function renderTodos(data) {
     inp.oninput = () => { t.text = inp.value; persist(); updatePerf(); };
     sel.onchange = () => {
       const prev = t.status; t.status = sel.value; persist(); updatePerf();
-      if (t.status === 'Done' && prev !== 'Done' && t.text.trim()) scheduleRevisions(t.text.trim());
+      if (t.status === 'Done' && prev !== 'Done' && t.text.trim()) schedule1721(t.text.trim());
     };
     list.appendChild(row);
   });
 }
 
-function scheduleRevisions(rawTask) {
+function schedule1721(rawTask) {
   const clean = rawTask.replace(/^(↪\s*)+/, '').trim();
   if (/^\[R\d+\]/i.test(clean)) return;
   const m = getMonthObj(currentMonthId);
   const base = new Date(Date.UTC(m.year, m.month, currentDay));
-  [1, 7, 13, 21].forEach(offset => {
+  [1, 7, 21].forEach(offset => {
     const td = new Date(base.getTime() + offset * 86400000);
     const ty = td.getUTCFullYear(), tm = td.getUTCMonth(), tday = td.getUTCDate();
     const targetM = (ty === 2026 && tm === 11) ? 'DEC_26' : (ty === 2027 ? MONTHS[tm + 1].id : null);
@@ -911,6 +781,38 @@ function updatePerf() {
   document.getElementById('perfSub').textContent = `${st.done}/${st.total} Done • Anki ${st.anki}/4`;
 }
 
+function saveDayPhoto() {
+  const m = getMonthObj(currentMonthId);
+  const d = getDayData(m.id, currentDay);
+  const s = calcDayStats(m.id, currentDay);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 820;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, 92);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px -apple-system, sans-serif';
+  ctx.fillText(`${m.label} — Day ${currentDay} (${s.hrs.toFixed(1)} hrs • ${s.habitMarks}/50)`, 32, 56);
+  ctx.fillStyle = '#0f172a'; ctx.font = '20px -apple-system, sans-serif';
+  ctx.fillText(`Wake: ${d.wakeUp || '—'}  |  UP/DOWN: ${d.upDown || '—'} (${d.upDownCount || '—'})  |  Hindu: ${d.hindu || '—'}  |  Slept: ${d.slept || '—'}`, 32, 136);
+  SLOTS.forEach((cfg, i) => {
+    const y = 175 + i * 115;
+    const st = d.slots[cfg.id];
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(32, y, 1216, 98);
+    ctx.fillStyle = cfg.color; ctx.fillRect(32, y, 10, 98);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 20px -apple-system, sans-serif';
+    ctx.fillText(`${cfg.name} — ${slotHours(st, cfg).toFixed(1)} hrs`, 56, y + 34);
+    ctx.fillStyle = '#334155'; ctx.font = '17px -apple-system, sans-serif';
+    ctx.fillText(((st.note || '').replace(/\s+/g, ' ').trim() || 'Pomodoro/no notes').slice(0, 110), 56, y + 68);
+  });
+  ctx.fillStyle = '#0f172a'; ctx.font = '18px -apple-system, sans-serif';
+  ctx.fillText(`Review: ${(d.review || '—').replace(/\s+/g, ' ').slice(0, 115)}`, 32, 775);
+  const a = document.createElement('a');
+  a.download = `StudyTracker_${m.label}_${currentDay}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
 function renderDash26() {
   const m = getMonthObj('DEC_26');
   let hrs = 0, anki = 0, up = 0, hindu = 0, rev = 0, done = 0, tot = 0;
@@ -953,20 +855,20 @@ function renderHabitsTab() {
   document.getElementById('habitsTitle').textContent = `HABITS — ${m.label} (50 Marks/Day)`;
   let html = '';
   for (let d = 1; d <= m.days; d++) {
-    const data = getDayData(m.id, d), s = calcDayStats(m.id, d);
+    const data = db[`${m.id}_${d}`], s = calcDayStats(m.id, d);
     const wd = new Date(m.year, m.month, d).toLocaleDateString('en-US', { weekday: 'short' });
     const slTxt = id => {
+      if (!data || !data.slots[id]) return '—';
       const sl = data.slots[id];
       if (sl.note && sl.note.trim()) return '✓ Note';
       if (sl.ticks && sl.ticks.some(Boolean)) return '✓ ' + slotHours(sl, SLOTS[id - 1]).toFixed(1) + 'h';
       return '—';
     };
     html += `<tr><td><button class="link-btn" type="button" onclick="currentDay=${d};openTab('${m.id}')">${m.label.replace('_26', '')} ${d} (${wd})</button></td>
-      <td>${data.wakeUp || '—'}</td><td>${data.upDown || '—'}</td><td>${data.upDownCount || '—'}</td>
-      <td>${data.hindu || '—'}</td><td>${data.pushup || '—'}</td><td>${data.sirsasana || '—'}</td><td>${data.ms || '—'}</td>
-      <td>${data.mobileNight || '—'}</td>
+      <td>${data?.wakeUp || '—'}</td><td>${data?.upDown || '—'}</td><td>${data?.upDownCount || '—'}</td>
+      <td>${data?.hindu || '—'}</td><td>${data?.mobileNight || '—'}</td>
       <td>${slTxt(1)}</td><td>${slTxt(2)}</td><td>${slTxt(3)}</td><td>${slTxt(4)}</td>
-      <td>${data.slept || '—'}</td><td><b>${s.habitMarks} / 50</b></td></tr>`;
+      <td>${data?.slept || '—'}</td><td><b>${s.habitMarks} / 50</b></td></tr>`;
   }
   document.getElementById('habitsTableBody').innerHTML = html;
 }
@@ -983,25 +885,22 @@ function importJson(ev) {
   if (!file) return;
   const r = new FileReader();
   r.onload = () => {
-    try {
-      const parsed = JSON.parse(String(r.result || '{}'));
-      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-      db = Object.assign({}, db, parsed);
-      persist(); openTab(activeTab); alert('Backup restored!');
-    } catch { alert('Invalid JSON file.'); }
+    try { db = Object.assign({}, db, JSON.parse(r.result)); persist(); openTab(activeTab); alert('Backup restored!'); }
+    catch { alert('Invalid JSON file.'); }
   };
   r.readAsText(file);
 }
 function exportCsv() {
-  const rows = [['Key','WakeUp','UP_DOWN','Reps_101_300','Hindu','Pushup_1_200','Sirsasana','MS','Slept','MobileNight','TotalHrs','S1_Hrs','S1_Note','S2_Hrs','S2_Note','S3_Hrs','S3_Note','S4_Hrs','S4_Note','TodosDone','TotalTodos','AnkiYes','Review']];
+  const rows = [['Key','WakeUp','UP_DOWN','Reps_101_300','Hindu','Slept','MobileNight','TotalHrs','S1_Hrs','S1_Note','S2_Hrs','S2_Note','S3_Hrs','S3_Note','S4_Hrs','S4_Note','TodosDone','TotalTodos','AnkiYes','Review']];
   Object.keys(db).sort().forEach(k => {
+    const d = db[k];
     const parts = k.split('_');
     const mId = parts.length === 3 ? `${parts[0]}_${parts[1]}` : parts[0];
     const dy = Number(parts[parts.length - 1]);
-    const d = getDayData(mId, dy), s = calcDayStats(mId, dy);
+    const s = calcDayStats(mId, dy);
     const sh = id => slotHours(d.slots[id], SLOTS[id - 1]).toFixed(2);
     const sn = id => (d.slots[id]?.note || '').replace(/\n/g, ' | ');
-    rows.push([k, d.wakeUp, d.upDown, d.upDownCount, d.hindu, d.pushup, d.sirsasana, d.ms, d.slept, d.mobileNight, s.hrs.toFixed(2), sh(1), sn(1), sh(2), sn(2), sh(3), sn(3), sh(4), sn(4), s.done, s.total, s.anki, (d.review || '').replace(/\n/g, ' | ')]);
+    rows.push([k, d.wakeUp, d.upDown, d.upDownCount, d.hindu, d.slept, d.mobileNight, s.hrs.toFixed(2), sh(1), sn(1), sh(2), sn(2), sh(3), sn(3), sh(4), sn(4), s.done, s.total, s.anki, (d.review || '').replace(/\n/g, ' | ')]);
   });
   const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
@@ -1009,6 +908,29 @@ function exportCsv() {
   a.href = URL.createObjectURL(blob);
   a.download = `Standalone_2027_Export_${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
+}
+
+let timerSec = 25 * 60, timerId = null;
+function drawTimer() {
+  document.getElementById('timerDisplay').textContent =
+    String(Math.floor(timerSec / 60)).padStart(2, '0') + ':' + String(timerSec % 60).padStart(2, '0');
+}
+function setTimerPreset(mins) {
+  clearInterval(timerId); timerId = null;
+  document.getElementById('timerStartBtn').textContent = 'Start';
+  timerSec = mins * 60; drawTimer();
+}
+function toggleTimer() {
+  if (timerId) {
+    clearInterval(timerId); timerId = null;
+    document.getElementById('timerStartBtn').textContent = 'Start';
+  } else {
+    document.getElementById('timerStartBtn').textContent = 'Pause';
+    timerId = setInterval(() => {
+      if (timerSec > 0) { timerSec--; drawTimer(); }
+      else { clearInterval(timerId); timerId = null; document.getElementById('timerStartBtn').textContent = 'Start'; alert('Timer Complete!'); }
+    }, 1000);
+  }
 }
 
 openTab('DEC_26');
